@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Downloader</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 700px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+            font-size: 28px;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        input[type="text"] {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .quality-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        .quality-option {
+            flex: 1;
+            min-width: 100px;
+        }
+        input[type="radio"] {
+            margin-right: 5px;
+        }
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #555;
+            font-weight: 500;
+        }
+        .checkbox-group {
+            margin-bottom: 20px;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+        }
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+        }
+        button {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        button:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        .progress-container {
+            margin-top: 20px;
+            display: none;
+        }
+        .progress-container.active {
+            display: block;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: #e0e0e0;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            min-height: 100px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            white-space: pre-wrap;
+        }
+        .error {
+            color: #e74c3c;
+            margin-top: 10px;
+            padding: 10px;
+            background: #fee;
+            border-radius: 5px;
+            display: none;
+        }
+        .error.active {
+            display: block;
+        }
+        .success {
+            color: #27ae60;
+            margin-top: 10px;
+            padding: 10px;
+            background: #efe;
+            border-radius: 5px;
+            display: none;
+        }
+        .success.active {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎬 YouTube Video Downloader</h1>
+        <form id="downloadForm">
+            <div class="input-group">
+                <label for="url">Ссылка на YouTube видео:</label>
+                <input type="text" id="url" name="url" placeholder="Вставьте ссылку на YouTube видео..." required>
+            </div>
+            
+            <div class="quality-group">
+                <div class="quality-option">
+                    <label><input type="radio" name="quality" value="2160" checked> 4K</label>
+                </div>
+                <div class="quality-option">
+                    <label><input type="radio" name="quality" value="1080"> 1080p</label>
+                </div>
+                <div class="quality-option">
+                    <label><input type="radio" name="quality" value="720"> 720p</label>
+                </div>
+                <div class="quality-option">
+                    <label><input type="radio" name="quality" value="480"> 480p</label>
+                </div>
+            </div>
+            
+            <div class="checkbox-group">
+                <label>
+                    <input type="checkbox" id="compatible" checked>
+                    Совместимый формат (H.264 + AAC) - рекомендуется для всех плееров
+                </label>
+            </div>
+            
+            <button type="submit" id="downloadBtn">Скачать видео</button>
+        </form>
+        
+        <div class="progress-container" id="progressContainer">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill">0%</div>
+            </div>
+        </div>
+        
+        <div class="status" id="status"></div>
+        <div class="error" id="error"></div>
+        <div class="success" id="success"></div>
+    </div>
+
+    <script>
+        const form = document.getElementById('downloadForm');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const status = document.getElementById('status');
+        const errorDiv = document.getElementById('error');
+        const successDiv = document.getElementById('success');
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const url = document.getElementById('url').value;
+            const quality = document.querySelector('input[name="quality"]:checked').value;
+            const compatible = document.getElementById('compatible').checked;
+            
+            downloadBtn.disabled = true;
+            downloadBtn.textContent = 'Загрузка...';
+            progressContainer.classList.add('active');
+            errorDiv.classList.remove('active');
+            successDiv.classList.remove('active');
+            status.textContent = 'Инициализация загрузки...\n';
+            progressFill.style.width = '0%';
+            progressFill.textContent = '0%';
+            
+            try {
+                const response = await fetch('/api/download', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ url, quality, compatible })
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+                
+                // Начинаем опрос статуса
+                const downloadId = data.download_id;
+                pollStatus(downloadId);
+                
+            } catch (error) {
+                errorDiv.textContent = 'Ошибка: ' + error.message;
+                errorDiv.classList.add('active');
+                downloadBtn.disabled = false;
+                downloadBtn.textContent = 'Скачать видео';
+                progressContainer.classList.remove('active');
+            }
+        });
+        
+        function pollStatus(downloadId) {
+            const interval = setInterval(async () => {
+                try {
+                    const response = await fetch(`/api/status/${downloadId}`);
+                    const data = await response.json();
+                    
+                    if (data.status === 'downloading') {
+                        const percent = data.progress || 0;
+                        progressFill.style.width = percent + '%';
+                        progressFill.textContent = Math.round(percent) + '%';
+                        status.textContent = data.message || 'Загрузка...';
+                    } else if (data.status === 'finished') {
+                        clearInterval(interval);
+                        progressFill.style.width = '100%';
+                        progressFill.textContent = '100%';
+                        status.textContent = data.message || 'Загрузка завершена!';
+                        successDiv.textContent = '✅ Видео успешно скачано!';
+                        successDiv.classList.add('active');
+                        downloadBtn.disabled = false;
+                        downloadBtn.textContent = 'Скачать видео';
+                    } else if (data.status === 'error') {
+                        clearInterval(interval);
+                        errorDiv.textContent = 'Ошибка: ' + (data.message || 'Неизвестная ошибка');
+                        errorDiv.classList.add('active');
+                        downloadBtn.disabled = false;
+                        downloadBtn.textContent = 'Скачать видео';
+                        progressContainer.classList.remove('active');
+                    }
+                } catch (error) {
+                    console.error('Error polling status:', error);
+                }
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
+

@@ -1,0 +1,6 @@
+customtkinter>=5.2.2
+yt-dlp[default]
+darkdetect>=0.8.0
+flask>=2.0.0
+flask-cors>=4.0.0
+

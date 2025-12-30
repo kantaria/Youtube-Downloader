@@ -1,0 +1,42 @@
+version: '3.8'
+
+name: youtube-downloader
+
+services:
+  youtube-downloader:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: youtube-downloader
+    image: youtube-downloader:latest
+    ports:
+      - "8020:8020"
+    volumes:
+      # Mount Downloads directory to persist downloads
+      - ./Downloads:/app/Downloads
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - STATUS_PORT=8020
+    restart: unless-stopped
+    labels:
+      - "com.docker.compose.project=youtube-downloader"
+      - "com.docker.compose.service=youtube-downloader"
+      - "project.name=YouTube Downloader"
+      - "project.description=Python GUI application for downloading YouTube videos"
+      - "project.type=python-gui"
+    networks:
+      - youtube-network
+    # Запускаем веб-версию (работает в браузере)
+    # Для GUI версии раскомментируйте строку ниже и закомментируйте эту:
+    # command: xvfb-run -a python3 youtube_downloader.py
+    # For GUI access on Linux/Mac, uncomment these lines and comment command above:
+    # network_mode: host
+    # volumes:
+    #   - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    #   - ./Downloads:/app/Downloads
+
+networks:
+  youtube-network:
+    driver: bridge
+    name: youtube-network
+
